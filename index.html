@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Dokument</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:#414141;background:#f3f3f1}body{display:grid;place-items:center;min-height:100dvh;overflow:hidden}main{width:100%;height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;gap:12px}
+#scene{--w:min(74vw, 350px, 52dvh);--h:calc(var(--w)*1.414);width:var(--w);height:var(--h);position:relative;perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#paper{--rx:0px;--ry:0px;--right:180deg;--top:-180deg;position:absolute;inset:0;transform:translate(var(--rx),var(--ry));transform-style:preserve-3d;will-change:transform;pointer-events:none}
+.half{position:absolute;width:50%;height:50%;top:50%;transform-style:preserve-3d}
+.left{left:0;z-index:1}.right{left:50%;transform-origin:0 50%;transform:rotateY(var(--right)) translateZ(-.35px);z-index:2}
+.panel{position:absolute;width:100%;height:100%;transform-style:preserve-3d}
+.bottom{inset:0}.top{top:-100%;left:0;transform-origin:50% 100%;transform:rotateX(var(--top)) translateZ(.45px)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #deddd9;background:linear-gradient(125deg,#fff 0%,#fbfaf7 65%,#f3f1ec 100%);box-shadow:0 5px 13px #0000000d}
+.front{transform:translateZ(.2px)}
+.back{transform:rotateY(180deg) translateZ(.2px);background:linear-gradient(140deg,#f9f8f4,#eeece6);box-shadow:0 8px 18px #00000012}
+.top .back{transform:rotateX(180deg) translateZ(.2px);background:linear-gradient(to bottom,#fefdfa,#f7f5ef 96%,#dedbd3)}
+.left .bottom .front,.left .top .front{border-right-color:#d4d1c9}.right .bottom .front,.right .top .front{border-left-color:#d4d1c9}.top .front{border-bottom-color:#d7d4cb}
+#letter{position:absolute;inset:0;z-index:10;pointer-events:none;padding:12% 9%;background:linear-gradient(125deg,#fff,#fbfaf7);border:1px solid #deddd9;box-shadow:0 12px 30px #00000012;opacity:0;transition:opacity .25s ease;transform:translateZ(4px)}
+#letter.visible{opacity:1}#letter h1{font-size:clamp(16px,4vw,25px);margin:0 0 15%;font-weight:600}#letter p{font-size:clamp(11px,3vw,15px);line-height:1.55;margin-bottom:12%}
+#letter .crease1,#letter .crease2{position:absolute;pointer-events:none}.crease1{top:0;bottom:0;left:50%;width:4px;background:linear-gradient(90deg,transparent,#aaa69b42,white,transparent)}.crease2{left:0;right:0;top:50%;height:4px;background:linear-gradient(transparent,#aaa69b42,white,transparent)}
+#instruction{font-size:14px;line-height:1.5;text-align:center;min-height:44px;margin:0;max-width:330px}
+#hint{font-size:12px;color:#777;display:block;margin-top:3px}
+#scene:focus-visible{outline:2px solid #777;outline-offset:7px}
+@media(prefers-reduced-motion:reduce){#letter{transition:none}}
+
+/* Paper edge, subtle grain, stacked layers and light at the folds. */
+html,body{background:radial-gradient(ellipse at 50% 40%,#fafaf9 5%,#efefed 76%);}
+#scene{--w:min(80vw,390px,55dvh);perspective:1050px}
+.face{border-color:#d6d3cc;border-radius:1px;background:linear-gradient(115deg,#fff 0%,#fcfbf8 55%,#f4f2ee 100%);box-shadow:0 2px 3px #312c2018,0 11px 26px #312c2015;overflow:hidden}
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:repeating-linear-gradient(91deg,transparent 0px,transparent 3px,#b8b2a622 4px,transparent 5px),repeating-linear-gradient(0deg,#b8b2a61a 0px,transparent 1px,transparent 4px)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #b8b3a43a}
+.back{background:linear-gradient(126deg,#fffefa 1%,#f7f5ef 54%,#e8e4da 100%);box-shadow:1px 2px 0 #d9d4c9,2px 4px 0 #f7f4ed,3px 6px 0 #ccc6b9,5px 13px 22px #312c2026}
+.top .back{background:linear-gradient(to bottom,#edebe4 0%,#fdfcf8 5%,#fffefa 45%,#f8f6f0 90%,#d7d2c7 99%);}
+.right .bottom .back{background:linear-gradient(90deg,#d9d4c9 0%,#faf9f5 4%,#fffefa 65%,#f1ede4 96%,#e5e0d6 100%);}
+.right .bottom .back::after{box-shadow:inset 2px 0 0 #fff,inset -2px 0 0 #b2ac9b44,inset 0 -2px 0 #c6bfb177}
+#letter{background:linear-gradient(115deg,#fff 10%,#fdfcf9 90%);font-family:Georgia,'Times New Roman',serif;color:#262626;padding:10% 10%;box-shadow:0 2px 2px #332d2117,0 15px 32px #322a201d;}
+#letter .doc-meta{display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:clamp(8px,2.1vw,11px);letter-spacing:.01em;color:#686868;border-bottom:1px solid #949494;padding-bottom:7px;margin-bottom:12%;}
+#letter h1{font-size:clamp(17px,5vw,25px);font-weight:normal;margin:0 0 7%}
+#letter p{font-size:clamp(12px,3.3vw,16px);line-height:1.55;margin-bottom:7%}
+#letter .doc-footer{position:absolute;bottom:7%;left:10%;right:10%;padding-top:7px;color:#777;border-top:1px solid #b7b7b7;font:clamp(8px,2.1vw,10px) Arial,sans-serif;display:flex;justify-content:space-between}
+#letter .crease1,#letter .crease2{z-index:2;opacity:.65}
+#letter .crease1{width:7px;background:linear-gradient(90deg,transparent,#aaa69b36,#aaa69b54 45%,#fff 54%,transparent)}
+#letter .crease2{height:7px;background:linear-gradient(transparent,#aaa69b35,#aaa69b52 45%,#fff 55%,transparent)}
+#instruction{font-size:15px;letter-spacing:-.01em;}#hint{font-size:13px;color:#646464;}
+</style></head>
+<body><main>
+<div id="scene" role="button" tabindex="0" aria-label="Dokument nach rechts auseinanderfalten">
+<div id="paper">
+<div class="half left"><div class="panel bottom"><div class="face front"></div><div class="face back"></div></div><div class="panel top"><div class="face front"></div><div class="face back"></div></div></div>
+<div class="half right"><div class="panel bottom"><div class="face front"></div><div class="face back"></div></div><div class="panel top"><div class="face front"></div><div class="face back"></div></div></div>
+<div id="letter" aria-hidden="true"><div class="crease1"></div><div class="crease2"></div><div class="doc-meta"><span>Mitteilung</span><span>Dokument</span></div><h1>Sehr geehrte Damen und Herren,</h1><p>das vorliegende Dokument wurde erfolgreich auseinandergefaltet.</p><p>Weitere Maßnahmen sind nicht erforderlich.</p><p>Vielen Dank für Ihre Mitwirkung.</p><div class="doc-footer"><span>Ende der Mitteilung</span><span>1 / 1</span></div></div>
+</div></div>
+<p id="instruction" aria-live="polite">Bitte falten Sie das Dokument auseinander.<span id="hint">Nach rechts ziehen oder antippen.</span></p>
+</main>
+<script>
+var scene=document.getElementById('scene'),paper=document.getElementById('paper'),letter=document.getElementById('letter'),instruction=document.getElementById('instruction');
+var stage=0,progress=0,drag=null,animating=false;
+function clamp(v){return Math.max(0,Math.min(1,v))}
+function render(){
+  var w=scene.clientWidth,h=scene.clientHeight;
+  var right=stage===0?progress:1,top=stage===1?progress:stage===2?1:0;
+  paper.style.setProperty('--right',(180*(1-right))+'deg');
+  paper.style.setProperty('--top',(-180*(1-top))+'deg');
+  paper.style.setProperty('--rx',(w/4*(1-right))+'px');
+  paper.style.setProperty('--ry',(-h/4*(1-top))+'px');
+}
+function update(){
+ if(stage===1){instruction.innerHTML='Bitte klappen Sie die obere Hälfte auf.<span id="hint">Nach oben ziehen oder antippen.</span>';scene.setAttribute('aria-label','Obere Hälfte nach oben aufklappen');}
+ if(stage===2){letter.classList.add('visible');letter.setAttribute('aria-hidden','false');instruction.textContent='Dokument vollständig geöffnet.';scene.removeAttribute('role');scene.removeAttribute('tabindex');scene.setAttribute('aria-label','Geöffnetes Dokument');}
+}
+function animate(target){
+ if(animating||stage===2)return;
+ animating=true;var start=progress,t0=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.max(150,520*Math.abs(target-start));
+ function frame(t){var f=clamp((t-t0)/duration),ease=1-Math.pow(1-f,3);progress=start+(target-start)*ease;render();if(f<1){requestAnimationFrame(frame)}else{animating=false;if(target===1){stage++;progress=0;update();render()}}}
+ requestAnimationFrame(frame)
+}
+scene.addEventListener('pointerdown',e=>{if(animating||stage===2||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;progress=clamp(stage===0?dx/(scene.clientWidth*.55):-dy/(scene.clientHeight*.46));render()});
+scene.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;var moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);drag=null;animate(moved<7||progress>.34?1:0)});
+scene.addEventListener('pointercancel',()=>{if(drag){drag=null;animate(0)}});
+scene.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||(stage===0&&e.key==='ArrowRight')||(stage===1&&e.key==='ArrowUp')){e.preventDefault();animate(1)}});
+window.addEventListener('resize',render);render();
+</script></body></html>
